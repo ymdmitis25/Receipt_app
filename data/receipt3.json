@@ -1,0 +1,14 @@
+{
+  "store": "Сільпо",
+  "datetime": "2024-12-09T19:45:00",
+  "items": [
+    { "name": "Куряче філе 1 кг", "price": 135.00, "quantity": 1 },
+    { "name": "Банани 1 кг", "price": 42.00, "quantity": 1 },
+    { "name": "Сік яблучний 1 л", "price": 34.00, "quantity": 1 },
+    { "name": "Пральний порошок 1 кг", "price": 98.00, "quantity": 1 },
+    { "name": "Активоване вугілля", "price": 22.00, "quantity": 1 },
+    { "name": "Дитяче пюре", "price": 28.00, "quantity": 2 },
+    { "name": "Свічки", "price": 16.00, "quantity": 2 }
+  ],
+  "total": 419.00
+}

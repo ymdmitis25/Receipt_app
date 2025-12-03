@@ -1,0 +1,14 @@
+{
+  "store": "АТБ-Маркет",
+  "datetime": "2024-12-07T14:20:00",
+  "items": [
+    { "name": "Молоко 1л", "price": 35.50, "quantity": 1 },
+    { "name": "Яблука 1 кг", "price": 45.00, "quantity": 1 },
+    { "name": "Кола 0.5 л", "price": 22.00, "quantity": 1 },
+    { "name": "Зубна паста", "price": 78.90, "quantity": 1 },
+    { "name": "Парацетамол", "price": 32.00, "quantity": 1 },
+    { "name": "Підгузки", "price": 198.00, "quantity": 1 },
+    { "name": "Лампочка", "price": 28.00, "quantity": 2 }
+  ],
+  "total": 467.40
+}

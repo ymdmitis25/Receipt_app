@@ -1,0 +1,14 @@
+{
+  "store": "АТБ-Маркет",
+  "datetime": "2024-12-10T09:10:00",
+  "items": [
+    { "name": "Рис 1 кг", "price": 33.00, "quantity": 1 },
+    { "name": "Макарони 500 г", "price": 28.00, "quantity": 1 },
+    { "name": "Чай чорний 25 пакетиків", "price": 36.00, "quantity": 1 },
+    { "name": "Миючий засіб для посуду", "price": 42.00, "quantity": 1 },
+    { "name": "Спрей від горла", "price": 65.00, "quantity": 1 },
+    { "name": "Підгузки", "price": 198.00, "quantity": 1 },
+    { "name": "Лампочка", "price": 28.00, "quantity": 1 }
+  ],
+  "total": 430.00
+}

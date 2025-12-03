@@ -1,0 +1,14 @@
+{
+  "store": "Близенько",
+  "datetime": "2024-12-11T16:50:00",
+  "items": [
+    { "name": "Сир твердий 200 г", "price": 60.00, "quantity": 1 },
+    { "name": "Яйця 10 шт", "price": 50.00, "quantity": 1 },
+    { "name": "Кава мелена 250 г", "price": 89.00, "quantity": 1 },
+    { "name": "Гель для душу", "price": 70.00, "quantity": 1 },
+    { "name": "Пластир антисептичний", "price": 18.00, "quantity": 2 },
+    { "name": "Вологі серветки", "price": 35.00, "quantity": 1 },
+    { "name": "Пакети для сміття", "price": 22.00, "quantity": 1 }
+  ],
+  "total": 362.00
+}

@@ -1,0 +1,14 @@
+{
+  "store": "Близенько",
+  "datetime": "2024-12-08T11:05:00",
+  "items": [
+    { "name": "Хліб", "price": 20.00, "quantity": 2 },
+    { "name": "Йогурт 300 г", "price": 25.00, "quantity": 2 },
+    { "name": "Вода негазована 1.5 л", "price": 18.00, "quantity": 1 },
+    { "name": "Шампунь", "price": 120.00, "quantity": 1 },
+    { "name": "Вітамін C", "price": 40.00, "quantity": 1 },
+    { "name": "Вологі серветки", "price": 35.00, "quantity": 1 },
+    { "name": "Пакет покупок", "price": 4.00, "quantity": 1 }
+  ],
+  "total": 307.00
+}

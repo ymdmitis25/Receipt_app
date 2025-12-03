@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Єдина інформаційна система зберігання та аналітики електронних чеків</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --background-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --accent-color: #10b981;
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .full-width {
+                grid-column: span 2;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--background-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .receipt-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .receipt-item:last-child {
+            border-bottom: none;
+        }
+
+        .receipt-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .store-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .receipt-date {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .receipt-amount {
+            font-weight: 700;
+            color: var(--accent-color);
+            font-size: 1.1rem;
+        }
+
+        /* Analytics Section */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Єдина інформаційна система зберігання та аналітики електронних чеків</h1>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Додати чек</h2>
+                <div class="upload-area" id="drop-zone">
+                    <p style="margin-bottom: 1rem; color: var(--text-secondary);">Перетягніть файл сюди або натисніть
+                        кнопку</p>
+                    <label for="file-input" class="btn">Завантажити JSON</label>
+                    <input type="file" id="file-input" accept=".json">
+                </div>
+                <div id="upload-status" style="margin-top: 1rem; text-align: center; font-size: 0.9rem;"></div>
+            </div>
+
+            <div class="card">
+                <h2>Аналітика</h2>
+                <div class="chart-container">
+                    <canvas id="expensesChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Section 2: List of Receipts -->
+            <div class="card full-width">
+                <h2>Список чеків</h2>
+                <div id="receipts-container">
+                    <div class="empty-state">Чеки ще не додано</div>
+                </div>
+               
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        let receipts = [];
+        let chartInstance = null;
+
+
+        const fileInput = document.getElementById('file-input');
+        const dropZone = document.getElementById('drop-zone');
+        const receiptsContainer = document.getElementById('receipts-container');
+        const ctx = document.getElementById('expensesChart').getContext('2d');
+        const uploadStatus = document.getElementById('upload-status');
+
+
+        function initChart() {
+            chartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [
+                            '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1',
+                            '#14b8a6', '#f97316', '#06b6d4', '#84cc16', '#d946ef'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Витрати за категоріями'
+                        }
+                    }
+                }
+            });
+        }
+
+
+        function getCategory(itemName) {
+            const lowerName = itemName.toLowerCase();
+
+            const categories = {
+                'Продукти': [
+                    'молоко', 'хліб', 'батон', 'яйця', 'сир', 'яблука', 'банан',
+                    'рис', 'макарони', 'цукор', 'сіль', 'йогурт', 'сметана',
+                    'філе', 'фарш'
+                ],
+                'Напої': [
+                    'вода', 'сік', 'кола',
+                    'кава', 'чай'
+                ],
+                'Побутові товари': [
+                    'зубна паста', 'шампунь', 'гель для душу', 'пральний порошок',
+                    'миючий засіб', 'туалетний папір', 'пакети для сміття'
+                ],
+                'Аптека': [
+                    'парацетамол', 'вітамін', 'активоване вугілля',
+                    'пластир', 'спрей від горла'
+                ]
+            };
+
+            for (const [category, keywords] of Object.entries(categories)) {
+                if (keywords.some(keyword => lowerName.includes(keyword))) {
+                    return category;
+                }
+            }
+
+            return 'Інше';
+        }
+
+
+        function updateChart() {
+            const categoryStats = {};
+
+            receipts.forEach(receipt => {
+                if (receipt.items && Array.isArray(receipt.items)) {
+                    receipt.items.forEach(item => {
+                        const name = item.name || '';
+                        const category = getCategory(name);
+                        const cost = (item.price || 0) * (item.quantity || 1);
+
+                        if (!categoryStats[category]) {
+                            categoryStats[category] = 0;
+                        }
+                        categoryStats[category] += cost;
+                    });
+                }
+            });
+
+            chartInstance.data.labels = Object.keys(categoryStats);
+            chartInstance.data.datasets[0].data = Object.values(categoryStats);
+            chartInstance.update();
+        }
+
+        function renderList() {
+            if (receipts.length === 0) {
+                receiptsContainer.innerHTML = '<div class="empty-state">Чеки ще не додано</div>';
+                return;
+            }
+
+            receiptsContainer.innerHTML = '<ul class="receipt-list"></ul>';
+            const list = receiptsContainer.querySelector('ul');
+
+            const sortedReceipts = [...receipts].sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
+
+            sortedReceipts.forEach(receipt => {
+                const li = document.createElement('li');
+                li.className = 'receipt-item';
+
+                li.innerHTML = `
+                <div class="receipt-info" style="flex-direction: row; width: 100%; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 600; color: var(--text-primary);">${receipt.store}</span>
+                    <span style="color: var(--text-secondary);"> -- </span>
+                    <span style="color: var(--text-secondary);">${receipt.datetime}</span>
+                    <span style="color: var(--text-secondary);"> -- </span>
+                    <span style="font-weight: 700; color: var(--accent-color);">${receipt.total.toFixed(2)} грн</span>
+                </div>
+            `;
+                list.appendChild(li);
+            });
+        }
+
+        function handleFile(file) {
+            if (file.type !== 'application/json' && !file.name.endsWith('.json')) {
+                uploadStatus.textContent = 'Будь ласка, завантажте файл .json';
+                uploadStatus.style.color = 'red';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    let rawContent = e.target.result;
+
+                    rawContent = rawContent.replace(/[«»“”]/g, '"');
+
+                    const content = JSON.parse(rawContent);
+
+
+                    if (content.store && content.datetime && content.items && typeof content.total === 'number') {
+
+                        const calculatedTotal = content.items.reduce((sum, item) => {
+                            return sum + (item.price * item.quantity);
+                        }, 0);
+
+                        if (Math.abs(calculatedTotal - content.total) > 0.01) {
+                            throw new Error('Помилка валідації чеку');
+                        }
+
+                        receipts.push(content);
+                        renderList();
+                        updateChart();
+                        uploadStatus.textContent = `Успішно додано: ${content.store}`;
+                        uploadStatus.style.color = 'green';
+                    } else {
+                        throw new Error('Invalid format: Missing store, datetime, items or total');
+                    }
+                } catch (error) {
+                    if (error.message === 'Помилка валідації чеку') {
+                        uploadStatus.textContent = 'Помилка валідації чеку';
+                    } else {
+                        uploadStatus.textContent = 'Помилка читання файлу. Перевірте формат JSON.';
+                    }
+                    uploadStatus.style.color = 'red';
+                    console.error(error);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+                
+                e.target.value = '';
+            }
+        });
+
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--primary-color)';
+            dropZone.style.backgroundColor = '#eff6ff';
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '#cbd5e1';
+            dropZone.style.backgroundColor = 'transparent';
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '#cbd5e1';
+            dropZone.style.backgroundColor = 'transparent';
+
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+
+        initChart();
+    </script>
+
+</body>
+
+</html>

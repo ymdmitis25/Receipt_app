@@ -1,0 +1,37 @@
+{
+  "store": "АТБ-Маркет",
+  "datetime": "2024-12-01T15:42:00",
+  "items": [
+    {
+      "name": "Молоко",
+      "price": 35.50,
+      "quantity": 1,
+      "category": "Food"
+    },
+    {
+      "name": "Хліб",
+      "price": 20.00,
+      "quantity": 2,
+      "category": "Food"
+    },
+    {
+      "name": "Яблука",
+      "price": 45.00,
+      "quantity": 1,
+      "category": "Food"
+    },
+    {
+      "name": "Зубна паста",
+      "price": 78.90,
+      "quantity": 1,
+      "category": "Household"
+    },
+    {
+      "name": "Шампунь",
+      "price": 120.00,
+      "quantity": 1,
+      "category": "Household"
+    }
+  ],
+  "total": 319.40
+}
